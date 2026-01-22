@@ -33,34 +33,6 @@ For example, with `i33 = 5` on Ozzy:
 xp_bonus = 1 + (5 × 0.75) = 4.75x XP
 ```
 
-## WASM Technical Details
-
-The formulas were derived from base arrays found in the CIFI Tools WASM:
-
-### Base Arrays
-
-| Resource | Base Array | Average |
-|----------|------------|---------|
-| Mat1 | `[1.0, 1.1, 1.3, 1.5, 1.7, 2.0, 3.2]` | 1.686 |
-| Mat2 | `[1.0, 1.2, 1.4, 2.8]` | 1.600 |
-| Mat3 | `[0.8, 1.0, 1.8]` | 1.200 |
-| XP | `[1.0, 1.2]` | 1.100 |
-
-### Divisor Calculation
-
-The divisor normalizes across all arrays:
-```
-divisor = (1.686 + 1.6 + 1.2 + 1.1) / 4 × 1.05 = 1.4558
-```
-
-### Final Formula Derivation
-
-```
-Mat1 = stage × 0.3 × 1.686 / 1.4558 = stage × 0.347
-Mat2 = stage × 0.3 × 1.600 / 1.4558 = stage × 0.330
-Mat3 = stage × 0.3 × 1.200 / 1.4558 = stage × 0.247
-XP   = stage × 0.1 × 1.100 / 1.4558 = stage × 0.0755
-```
 
 ## Example Calculation
 
