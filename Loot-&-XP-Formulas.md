@@ -1,6 +1,6 @@
 # Loot & XP Formulas
 
-This page documents the **exact loot and XP formulas** reverse-engineered from the CIFI Tools WASM.
+This page documents the **loot and XP formulas** 
 
 ## Per-Kill Formulas
 
