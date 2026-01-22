@@ -118,6 +118,6 @@ Combat operates on a tick system:
 ## Simulation Speed
 
 The Rust backend runs simulations in parallel:
-- **22 cores** utilized for parallel optimization
-- **~10,000 simulations/second** throughput
+- **All available cores** utilized via Rayon's work-stealing scheduler
+- **~10,000+ simulations/second** throughput (scales with core count)
 - **Batch processing** for efficient memory usage

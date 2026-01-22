@@ -18,7 +18,7 @@ Welcome to the Hunter-Sim Optimizer documentation! This tool helps you find opti
 
 ## Features
 
-- 🚀 **22-core parallel simulation** via Rust backend
+- 🚀 **Multi-core parallel simulation** via Rust backend (uses all available cores)
 - 📈 **Progressive evolution algorithm** with 6 optimization tiers
 - ⚔️ **Animated battle arena** - watch your hunters fight!
 - 💾 **Save/load builds** - persists your "My Build" locally
