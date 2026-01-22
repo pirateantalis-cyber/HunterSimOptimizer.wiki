@@ -101,6 +101,16 @@ The Rust backend enables massive parallelism:
 └────────────────────────────────────────────┘
 ```
 
+## Important: What Can Be Respec'd?
+
+| Category | Can Respec? | Optimizer Advice |
+|----------|-------------|------------------|
+| **Talents** | ✅ Yes | "Redistribute from X to Y" |
+| **Attributes** | ✅ Yes | "Redistribute from X to Y" |
+| **Core Stats** (HP, Power, Regen, ACD, etc.) | ❌ No | "Invest your next points in X" |
+
+The optimizer explores builds with different stat distributions to find optimal configurations. For stats you **can't** respec, use the optimizer to discover **where to invest your next points** rather than expecting to redistribute existing ones.
+
 ## Performance Tips
 
 ### For Faster Optimization
@@ -113,20 +123,22 @@ The Rust backend enables massive parallelism:
 2. **Compare to your build** - Sometimes manual tweaks help
 3. **Check edge cases** - Very high/low stats may behave unexpectedly
 
-## Example Optimization
+## Example: Using Optimizer Results
 
-Starting build (Level 50):
+### For Talents/Attributes (CAN respec)
+If optimizer suggests different talent allocation:
 ```
-HP: 100, Power: 50, Regen: 25, ACD: 1.5
-```
-
-After optimization:
-```
-HP: 85, Power: 65, Regen: 30, ACD: 1.2
-Result: +23% more loot!
+Your build:    t5=5, t8=0, t12=3
+Optimized:     t5=2, t8=5, t12=1
+→ You CAN respec to match this exactly!
 ```
 
-The optimizer found that:
-- Slightly less HP is fine with more regen
-- Higher power kills faster = less damage taken
-- Lower ACD means more attacks per enemy
+### For Core Stats (CANNOT respec)
+If optimizer shows higher Regen performing better:
+```
+Your build:    HP=100, Power=50, Regen=25
+Optimized:     HP=100, Power=50, Regen=40
+→ Invest your next 15 points into Regen!
+```
+
+The optimizer helps you discover that **with more Regen, your build becomes significantly stronger** - so prioritize Regen with your upcoming stat points.
