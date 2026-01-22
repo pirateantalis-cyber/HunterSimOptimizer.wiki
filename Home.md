@@ -14,6 +14,7 @@ Welcome to the Hunter-Sim Optimizer documentation! This tool helps you find opti
 - [[Loot & XP Formulas]] - How loot and XP are calculated
 - [[Simulation Mechanics]] - Understanding the battle simulation
 - [[Build Optimization]] - How the optimizer finds the best builds
+- [[Upgrade Advisor]] - "What should I upgrade next?"
 - [[Technical Details]] - Rust backend, threading, and performance
 
 ## Features
