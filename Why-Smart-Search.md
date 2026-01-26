@@ -62,43 +62,35 @@ The optimizer focuses on promising build regions rather than wasting time on obv
 
 ## 📊 Visualizing the Search Space
 
-Imagine the search space as a vast landscape with **peaks** (good builds) and **valleys** (bad builds):
+Imagine the search space as a **mountain range**:
 
-`
-                    🏔️ OPTIMAL BUILD
-                         ⬆
-                        /|\
-                       / | \
-                      /  |  \
-          🏔️        /   |   \        🏔️
-         /  \      /    |    \      /  \
-        /    \    /     |     \    /    \
-       /      \  /      |      \  /      \
-      /  Good  \/  Best |       \/  Good  \
-     /  Builds    Build |        Builds    \
-    ────────────────────┴───────────────────
-              Bad Builds (Valley)
-`
+> **Peaks** = Great builds (high loot, many stages)
+> 
+> **Valleys** = Bad builds (die early, low loot)
+> 
+> **The Tallest Peak** = The optimal build we're searching for
 
-**Exhaustive search** would check every single point on this landscape - impossible with quintillions of points!
+**Exhaustive search** would walk every inch of every mountain - impossible when the range has quintillions of square feet!
 
-**Smart search** works differently:
+**Smart search** is like having a helicopter:
 
-| Step | What It Does |
-|------|--------------|
-| 🎯 Random Sampling | Drop pins randomly across the landscape |
-| 🔍 Find Hills | Identify which random samples performed well |
-| ⬆️ Climb Peaks | From good spots, try nearby builds to find local peaks |
-| 🦘 Jump Around | Occasionally jump to new areas to avoid missing better peaks |
+| Step | Strategy | What Happens |
+|------|----------|--------------|
+| 1️⃣ | **Aerial Survey** | Drop random samples across the landscape |
+| 2️⃣ | **Spot the Peaks** | See which samples landed on high ground |
+| 3️⃣ | **Climb Up** | From high spots, walk uphill to find summits |
+| 4️⃣ | **Hop Between Peaks** | Jump to other mountains to find taller ones |
 
-### Mountain Analogy
+### Real-World Analogy
 
-Think of it like searching for the highest mountain on Earth:
+Finding the best build is like finding the highest mountain on Earth:
 
-| Approach | Method | Time |
-|----------|--------|------|
-| ❌ Exhaustive | Walk every square meter of the planet | Centuries |
-| ✅ Smart | Fly over, spot tall peaks, climb the promising ones | Days |
+| Approach | Method | Time Required |
+|----------|--------|---------------|
+| ❌ Exhaustive | Walk every square meter of Earth's surface | ~50,000 years |
+| ✅ Smart | Fly over, spot tall peaks, climb promising ones | Days |
+
+We can't guarantee we found THE highest peak, but we definitely found one of the very tall ones!
 
 ## 🔧 Try It Yourself!
 
