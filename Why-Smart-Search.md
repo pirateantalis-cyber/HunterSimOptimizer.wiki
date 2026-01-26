@@ -62,34 +62,43 @@ The optimizer focuses on promising build regions rather than wasting time on obv
 
 ## 📊 Visualizing the Search Space
 
-Imagine the search space as a vast landscape:
+Imagine the search space as a vast landscape with **peaks** (good builds) and **valleys** (bad builds):
 
 `
-         Optimal Build (Peak)
-              ▲
-             /|\
-            / | \
-           /  |  \
-          /   |   \
-    Good /    |    \ Good
-   Builds     |     Builds
-        \     |     /
-         \    |    /
-          \   |   /
-           \  |  /
-            \ | /
-             \|/
-      ─────────────────
-       Bad Builds (Valley)
+                    🏔️ OPTIMAL BUILD
+                         ⬆
+                        /|\
+                       / | \
+                      /  |  \
+          🏔️        /   |   \        🏔️
+         /  \      /    |    \      /  \
+        /    \    /     |     \    /    \
+       /      \  /      |      \  /      \
+      /  Good  \/  Best |       \/  Good  \
+     /  Builds    Build |        Builds    \
+    ────────────────────┴───────────────────
+              Bad Builds (Valley)
 `
 
-Exhaustive search would check every point on this landscape.
+**Exhaustive search** would check every single point on this landscape - impossible with quintillions of points!
 
-Smart search:
-1. **Randomly samples** points across the landscape
-2. **Finds the hills** (good performing areas)
-3. **Climbs toward peaks** (local optimization)
-4. **Jumps between hills** (avoid getting stuck in local optima)
+**Smart search** works differently:
+
+| Step | What It Does |
+|------|--------------|
+| 🎯 Random Sampling | Drop pins randomly across the landscape |
+| 🔍 Find Hills | Identify which random samples performed well |
+| ⬆️ Climb Peaks | From good spots, try nearby builds to find local peaks |
+| 🦘 Jump Around | Occasionally jump to new areas to avoid missing better peaks |
+
+### Mountain Analogy
+
+Think of it like searching for the highest mountain on Earth:
+
+| Approach | Method | Time |
+|----------|--------|------|
+| ❌ Exhaustive | Walk every square meter of the planet | Centuries |
+| ✅ Smart | Fly over, spot tall peaks, climb the promising ones | Days |
 
 ## 🔧 Try It Yourself!
 

@@ -2,6 +2,14 @@
 
 Welcome to the **Hunter Sim Optimizer** documentation! This tool helps you find optimal builds for Interstellar Hunt hunters in CIFI.
 
+## 📸 Screenshots
+
+### Multi-Hunter GUI
+![GUI Overview](https://raw.githubusercontent.com/pirateantalis-cyber/HunterSimOptimizer/main/docs/screenshots/gui_overview.png)
+
+### Accuracy Validation
+![Accuracy Summary](https://raw.githubusercontent.com/pirateantalis-cyber/HunterSimOptimizer/main/docs/screenshots/accuracy_summary.png)
+
 ## 🚀 Quick Links
 
 | Page | Description |
@@ -26,7 +34,7 @@ Get the latest release from [GitHub Releases](https://github.com/pirateantalis-c
 
 Just download `HunterSimOptimizer.exe` - no installation required!
 
-## �� Getting Started
+## 🎯 Getting Started
 
 1. **Download** the exe from Releases
 2. **Enter your hunter stats** - level, HP, Power, etc.
