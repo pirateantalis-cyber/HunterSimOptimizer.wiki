@@ -1,206 +1,205 @@
 # Technical Details
 
-This page covers the technical architecture of the Hunter-Sim Optimizer.
+Architecture, performance, and implementation details for developers.
 
 ## Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    GUI (Python/Tkinter)                 │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐       │
-│  │   Borge     │ │    Knox     │ │    Ozzy     │       │
-│  │   Panel     │ │   Panel     │ │   Panel     │       │
-│  └──────┬──────┘ └──────┬──────┘ └──────┬──────┘       │
-│         │               │               │               │
-│         ▼               ▼               ▼               │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │              Battle Arena (Canvas)               │   │
-│  │         Animated hunters vs enemies              │   │
-│  └─────────────────────────────────────────────────┘   │
-└────────────────────────────┬────────────────────────────┘
-                             │
-                             ▼
-┌─────────────────────────────────────────────────────────┐
-│              Rust Backend (PyO3 bindings)               │
-│  ┌─────────────────────────────────────────────────┐   │
-│  │               hunter_sim_lib.pyd                 │   │
-│  │  ┌─────────┐ ┌───────────┐ ┌──────────────┐    │   │
-│  │  │ Hunter  │ │ Simulation│ │  Optimizer   │    │   │
-│  │  │ Module  │ │  Engine   │ │   (Rayon)    │    │   │
-│  │  └─────────┘ └───────────┘ └──────────────┘    │   │
-│  └─────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────┘
-```
+`
+┌────────────────────────────────────────────────────────────┐
+│                    GUI (Tkinter)                           │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐                   │
+│  │  Borge   │ │   Ozzy   │ │   Knox   │  Hunter Tabs      │
+│  └────┬─────┘ └────┬─────┘ └────┬─────┘                   │
+│       │            │            │                          │
+│       └────────────┼────────────┘                          │
+│                    ▼                                       │
+│         ┌─────────────────────┐                           │
+│         │   Optimizer Engine   │                           │
+│         │  (Python + Rust)     │                           │
+│         └──────────┬──────────┘                           │
+│                    │                                       │
+│         ┌──────────┼──────────┐                           │
+│         ▼          ▼          ▼                           │
+│    ┌────────┐ ┌────────┐ ┌────────┐                       │
+│    │ Core 1 │ │ Core 2 │ │ Core N │  Parallel Sims       │
+│    └────────┘ └────────┘ └────────┘                       │
+└────────────────────────────────────────────────────────────┘
+`
 
-## Technology Stack
+## Project Structure
 
-| Component | Technology |
-|-----------|------------|
-| GUI | Python 3.12 + Tkinter |
-| Animation | Canvas widgets |
-| Simulation | Rust + Rayon |
-| Python Binding | PyO3 |
-| Packaging | PyInstaller |
-| Distribution | GitHub Releases |
-
-## Rust Backend
-
-### Why Rust?
-
-- **Performance**: 10-100x faster than pure Python
-- **Parallelism**: Rayon for work-stealing thread pool
-- **Safety**: No segfaults, no data races
-- **PyO3**: Easy Python integration
-
-### Key Modules
-
-#### `hunter.rs`
-Defines hunter structs and combat logic:
-```rust
-pub struct Hunter {
-    pub hp: f64,
-    pub max_hp: f64,
-    pub power: f64,
-    pub regen: f64,
-    pub acd: f64,
-    // ...
-}
-```
-
-#### `simulation.rs`
-Runs the battle simulation:
-```rust
-pub fn simulate(hunter: &Hunter) -> SimResult {
-    let mut state = SimState::new(hunter);
-    while state.hunter_alive() {
-        state.tick();
-    }
-    state.into_result()
-}
-```
-
-#### `python.rs`
-PyO3 bindings for Python:
-```rust
-#[pyfunction]
-fn run_simulation(config: PyDict) -> PyResult<PyDict> {
-    let hunter = Hunter::from_config(config)?;
-    let result = simulate(&hunter);
-    Ok(result.to_py_dict())
-}
-```
-
-### Parallel Simulation
-
-Using Rayon for parallel iteration:
-```rust
-use rayon::prelude::*;
-
-pub fn batch_simulate(configs: Vec<Config>) -> Vec<SimResult> {
-    configs.par_iter()
-        .map(|cfg| simulate(&Hunter::from(cfg)))
-        .collect()
-}
-```
-
-## File Structure
-
-```
+`
 hunter-sim/
-├── hunter-sim/          # Python package
-│   ├── gui_multi.py     # Main GUI application
-│   ├── hunters.py       # Hunter class definitions
-│   ├── sim.py           # Python simulation (fallback)
-│   └── units.py         # Unit/stat definitions
-├── hunter-sim-rs/       # Rust library
-│   ├── Cargo.toml       # Rust dependencies
-│   └── src/
-│       ├── lib.rs       # Library entry point
-│       ├── hunter.rs    # Hunter structs
-│       ├── simulation.rs# Sim engine
-│       └── python.rs    # PyO3 bindings
-├── builds/              # Build configurations
-│   ├── empty_borge.yaml
-│   ├── empty_knox.yaml
-│   └── empty_ozzy.yaml
-└── dist/                # Built executable
-    └── HunterSimOptimizer.exe
-```
+├── hunter-sim/           # Python simulation & GUI
+│   ├── gui_multi.py      # Multi-hunter optimizer GUI
+│   ├── gui.py            # Single hunter GUI (legacy)
+│   ├── sim.py            # Python simulation engine
+│   ├── hunters.py        # Hunter definitions (stats, talents)
+│   └── run_optimization.py  # Optimization runner
+│
+├── hunter-sim-rs/        # Rust simulation backend
+│   ├── src/
+│   │   ├── lib.rs        # PyO3 bindings
+│   │   └── sim.rs        # Rust simulation engine
+│   └── Cargo.toml        # Rust dependencies
+│
+├── scripts/              # Utility scripts
+│   └── count_builds.py   # Build combination calculator
+│
+└── builds/               # Sample builds
+    └── sanity-checks/    # Validation builds
+`
 
-## Building from Source
+## Rust Backend (PyO3)
 
-### Prerequisites
-- Python 3.12+
-- Rust toolchain (cargo)
-- PyInstaller
+The Rust backend uses [PyO3](https://pyo3.rs/) to expose native Rust functions to Python.
 
-### Build Rust Library
-```bash
+### Building from Source
+
+`powershell
 cd hunter-sim-rs
 cargo build --release
-cp target/release/hunter_sim_lib.pyd ../hunter-sim/
-```
+maturin build --release --interpreter python
+pip install target/wheels/*.whl
+`
 
-### Build Executable
-```bash
-python -m PyInstaller hunter_sim_gui.spec
-```
+### Performance Comparison
 
-### Run from Source
-```bash
-python hunter-sim/gui_multi.py
-```
+| Operation | Python | Rust | Speedup |
+|-----------|--------|------|---------|
+| Single Sim | 10ms | 0.015ms | 667× |
+| 1000 Sims | 10s | 0.015s | 667× |
+| Full Optimization | 2+ hours | 3 minutes | 40× |
 
-## Configuration Files
+### Parallelization
 
-### Build YAML Format
-```yaml
-meta:
-  level: 100
-  name: "My Build"
-  hunter: "borge"
+Rust uses [Rayon](https://docs.rs/rayon) for data-parallel simulation:
 
-stats:
-  hp: 200
-  power: 150
-  regen: 50
-  acd: 1.2
+`ust
+builds.par_iter()
+    .map(|build| simulate(build))
+    .collect()
+`
 
-talents:
-  t0: 5
-  t1: 3
-  # ...
+This automatically distributes work across all CPU cores.
 
-inscryptions:
-  i0: 2
-  i33: 5  # XP bonus for Ozzy
-```
+## Data Persistence
 
-## Performance Benchmarks
+### EXE Users
+Builds saved to: `%LOCALAPPDATA%\HunterSimOptimizer\`
+- `my_borge_build.json`
+- `my_knox_build.json`  
+- `my_ozzy_build.json`
 
-| Operation | Python Only | Rust Backend |
-|-----------|-------------|--------------|
-| Single simulation | 50ms | 0.5ms |
-| 1000 simulations | 50s | 0.5s |
-| Full optimization | 10+ min | 30s |
+### Source Users
+Builds saved to: `hunter-sim/IRL Builds/`
 
-## Threading Model
+### Build Format (JSON)
+`json
+{
+  "level": 69,
+  "hp": 1500,
+  "power": 800,
+  "regen": 200,
+  "acd": 100,
+  "talents": {
+    "t5": 5,
+    "t8": 3,
+    "t12": 7
+  },
+  "attributes": {
+    "hp_percent": 10,
+    "power_percent": 15
+  }
+}
+`
 
-```
-Main Thread (GUI)
-    │
-    ├── Animation loop (60fps)
-    │
-    └── Optimization Thread
-            │
-            └── Rust Thread Pool (Rayon)
-                    ├── Worker 1
-                    ├── Worker 2
-                    ├── ...
-                    └── Worker 22
-```
+## PyInstaller Packaging
 
-The GUI remains responsive during optimization because:
-1. Optimization runs in a separate Python thread
-2. Rust uses its own thread pool via Rayon
-3. Results are queued back to the main thread
+The exe is built with PyInstaller:
+
+`powershell
+pyinstaller hunter_sim_gui.spec
+`
+
+### Frozen Mode Handling
+
+PyInstaller apps run in "frozen" mode where:
+- `sys.executable` points to the exe, not Python
+- `__file__` points to temp extraction folder
+- `sys.stderr` may be `None` (GUI apps)
+
+We handle this with:
+`python
+if getattr(sys, 'frozen', False):
+    # Use AppData for persistence
+    # Use threading instead of subprocess
+    # Safe logging wrapper
+`
+
+## Validation & Testing
+
+### Comparison Script
+`powershell
+python compare_all_three.py
+`
+
+Compares Python, Rust, and WASM (via hunter-sim2) results.
+
+### Unit Tests
+`powershell
+python -m pytest tests/
+`
+
+### Build Counting
+`powershell
+python scripts/count_builds.py
+`
+
+## API Reference
+
+### Python Simulation
+`python
+from sim import Simulation
+
+sim = Simulation(hunter_build)
+result = sim.run()
+print(result.stage, result.total_loot, result.xp)
+`
+
+### Rust Simulation
+`python
+import rust_sim
+
+results = rust_sim.run_batch(builds, num_sims=100)
+for r in results:
+    print(r['stage'], r['loot'], r['xp'])
+`
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run validation tests
+5. Submit a pull request
+
+### Submitting Build Data
+
+Help validate our formulas by submitting your in-game stats:
+
+**[Submit Your Build](https://github.com/pirateantalis-cyber/HunterSimOptimizer/issues/new?template=build_submission.yml)**
+
+## Dependencies
+
+### Python
+- `tkinter` - GUI framework
+- `pyyaml` - YAML export
+- `maturin` - Rust/Python bindings (build only)
+- `pyinstaller` - Executable packaging (build only)
+
+### Rust
+- `pyo3` - Python bindings
+- `rayon` - Parallelization
+- `rand` - RNG
+- `serde` - Serialization

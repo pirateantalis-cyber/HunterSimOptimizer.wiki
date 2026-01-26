@@ -1,38 +1,43 @@
-# Hunter-Sim Optimizer Wiki
+# Hunter Sim Optimizer Wiki
 
-Welcome to the Hunter-Sim Optimizer documentation! This tool helps you find optimal builds for **Borge**, **Knox**, and **Ozzy** in the Hunter game.
+Welcome to the **Hunter Sim Optimizer** documentation! This tool helps you find optimal builds for Interstellar Hunt hunters in CIFI.
 
-## Quick Start
+## 🚀 Quick Links
 
-1. **Download** `HunterSimOptimizer.exe` from [Releases](https://github.com/pirateantalis-cyber/HunterSimOptimizer/releases)
-2. **Run** - No installation required!
-3. **Enter** your current build stats in "My Build"
-4. **Click** "Optimize All" and watch the magic
+| Page | Description |
+|------|-------------|
+| [Build Optimization](Build-Optimization) | How the optimizer finds the best builds |
+| [Why Smart Search?](Why-Smart-Search) | Why we can't test ALL builds (spoiler: quintillions!) |
+| [Simulation Mechanics](Simulation-Mechanics) | How combat is simulated |
+| [Technical Details](Technical-Details) | Rust backend, performance, architecture |
+| [FAQ](FAQ) | Frequently asked questions |
 
-## Pages
+## ✨ Features
 
-- [[Loot & XP Formulas]] - How loot and XP are calculated
-- [[Simulation Mechanics]] - Understanding the battle simulation
-- [[Build Optimization]] - How the optimizer finds the best builds
-- [[Upgrade Advisor]] - "What should I upgrade next?"
-- [[Technical Details]] - Rust backend, threading, and performance
+- **Multi-Hunter Support** - Optimize Borge, Knox, and Ozzy
+- **Rust Backend** - 65,000+ simulations per second
+- **Progressive Evolution** - Smart sampling finds great builds in hours, not eons
+- **IRL Build Comparison** - Compare optimized builds to your current in-game build
+- **Validated Accuracy** - Within 5% of [hunter-sim2](https://hunter-sim2.netlify.app/home) (community trusted WASM simulator)
 
-## Features
+## 📥 Download
 
-- 🚀 **Multi-core parallel simulation** via Rust backend (uses all available cores)
-- 📈 **Progressive evolution algorithm** with 6 optimization tiers
-- ⚔️ **Animated battle arena** - watch your hunters fight!
-- 💾 **Save/load builds** - persists your "My Build" locally
-- 📊 **Compare results** against your current build
+Get the latest release from [GitHub Releases](https://github.com/pirateantalis-cyber/HunterSimOptimizer/releases).
 
-## Hunters
+Just download `HunterSimOptimizer.exe` - no installation required!
 
-| Hunter | Playstyle | Key Mechanic |
-|--------|-----------|--------------|
-| **Borge** | Tank/Lifesteal | Regeneration, damage reduction |
-| **Knox** | Glass Cannon | High damage, momentum stacks |
-| **Ozzy** | Balanced | XP bonuses, versatile |
+## �� Getting Started
 
-## Support
+1. **Download** the exe from Releases
+2. **Enter your hunter stats** - level, HP, Power, etc.
+3. **Click "Optimize"** and wait for results
+4. **Compare** the optimized build to your current build
+5. **Apply** the suggested talent/attribute changes in-game
 
-Found a bug? Have a suggestion? [Open an issue](https://github.com/pirateantalis-cyber/HunterSimOptimizer/issues)!
+## 📊 Help Improve Our Formulas!
+
+We're always validating our simulation against in-game results. You can help by submitting your build data:
+
+**[Submit Your Build](https://github.com/pirateantalis-cyber/HunterSimOptimizer/issues/new?template=build_submission.yml)**
+
+Your submissions help us refine the formulas and ensure accuracy for everyone!

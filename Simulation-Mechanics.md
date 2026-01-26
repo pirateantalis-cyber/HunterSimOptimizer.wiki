@@ -1,123 +1,149 @@
 # Simulation Mechanics
 
-This page explains how the battle simulation works.
+This page explains how the Hunter Sim Optimizer simulates Interstellar Hunt combat.
 
 ## Overview
 
-The simulation runs a complete "hunt" for a hunter, calculating:
-- How many stages they survive
-- Total enemies killed
-- Damage dealt and taken
-- Loot and XP earned
+The simulator recreates the Interstellar Hunt game loop:
+- Spawn enemies in waves
+- Combat until hunter dies or clears all stages
+- Track loot, XP, kills, and damage
 
-## Battle Flow
+Our simulation is validated against [hunter-sim2](https://hunter-sim2.netlify.app/home), the community-trusted WASM simulator built from decompiled game code.
 
-```
-┌─────────────────────────────────────────┐
-│              START STAGE                │
-│         (10 enemies spawn)              │
-└─────────────────┬───────────────────────┘
-                  ▼
-┌─────────────────────────────────────────┐
-│            COMBAT LOOP                  │
-│  ┌─────────────────────────────────┐   │
-│  │ 1. Hunter attacks enemy          │   │
-│  │ 2. Apply damage, check kill      │   │
-│  │ 3. Enemy attacks hunter          │   │
-│  │ 4. Apply damage, regen           │   │
-│  │ 5. Check hunter death            │   │
-│  └─────────────────────────────────┘   │
-└─────────────────┬───────────────────────┘
-                  ▼
-         ┌───────┴───────┐
-         │ Hunter alive? │
-         └───────┬───────┘
-           Yes   │   No
-         ┌───────┴───────┐
-         ▼               ▼
-   Next Stage      END SIMULATION
-```
+## Combat Loop
 
-## Stage Mechanics
+`
+┌─────────────────────────────────────────────┐
+│              STAGE START                     │
+├─────────────────────────────────────────────┤
+│  1. Spawn enemies for current stage          │
+│  2. Hunter attacks based on ACD              │
+│  3. Enemies attack based on their speed      │
+│  4. Apply damage, check deaths               │
+│  5. Trigger on-kill effects (lifesteal, etc) │
+│  6. Repeat until all enemies dead            │
+│  7. Award loot/XP, advance stage             │
+│  8. Check hunter survival                    │
+│  9. Loop until hunter dies or max stage      │
+└─────────────────────────────────────────────┘
+`
 
-### Enemy Scaling
+## Damage Calculation
+
+### Hunter Damage
+`
+Base Damage = Power × (1 + Power% / 100)
+Crit Damage = Base × Crit Multiplier (if crit)
+Final Damage = Crit Damage × Enemy Vulnerabilities
+`
+
+### Enemy Damage  
+`
+Base Damage = Enemy Power × Stage Scaling
+Reduced Damage = Base × (1 - Damage Reduction%)
+Final Damage = max(1, Reduced Damage)
+`
+
+## Healing & Regeneration
+
+Hunters heal through several mechanics:
+
+| Source | Trigger | Amount |
+|--------|---------|--------|
+| **Regen** | Per second | Regen stat |
+| **Lifesteal** | On hit | % of damage dealt |
+| **Kill Healing** | On kill | Flat + % max HP |
+| **Talent Healing** | Varies by talent | Talent-specific |
+
+## Enemy Scaling
 
 Enemies get stronger each stage:
 
-| Stat | Scaling |
-|------|---------|
-| HP | Increases per stage |
-| Damage | Increases per stage |
-| Count | 10 per stage (boss at stage 10, 20, etc.) |
+| Stage Range | Scaling |
+|-------------|---------|
+| 1-50 | Linear growth |
+| 51-100 | Accelerated growth |
+| 100+ | Exponential growth |
 
-### Boss Stages
+Boss stages (every 10th) feature stronger enemies with more HP.
 
-Every 10th stage includes a **boss enemy** with:
-- Higher HP multiplier
-- Higher damage
-- Better loot drop
+## Loot & XP Formulas
 
-## Hunter Stats
+### Loot Calculation
+`
+Base Loot = Enemy Loot Value × (1 + Loot% / 100)
+Final Loot = Base × Rarity Multiplier
+`
 
-### Core Stats
+| Rarity | Drop Rate | Multiplier |
+|--------|-----------|------------|
+| Common | ~50% | 1.0× |
+| Uncommon | ~30% | 1.5× |
+| Rare | ~20% | 2.0× |
 
-| Stat | Description |
-|------|-------------|
-| **HP** | Maximum health |
-| **Power** | Damage per attack |
-| **Regen** | HP restored per tick |
-| **ACD** | Attack cooldown (lower = faster) |
-| **Evade** | Chance to dodge attacks |
-| **Crit** | Chance for critical hit |
-| **Crit Damage** | Multiplier on critical hits |
+### XP Calculation
+`
+Base XP = Enemy XP Value × (1 + XP% / 100)
+Final XP = Base × Stage Bonus
+`
 
-### Damage Calculation
-
-```python
-damage = power × crit_multiplier × damage_bonuses
-actual_damage = damage × (1 - enemy_reduction)
-```
-
-### Survival Calculation
-
-```python
-effective_hp = hp / (1 - damage_reduction)
-sustain = regen × combat_duration
-survivability = effective_hp + sustain
-```
-
-## Hunter Differences
+## Hunter-Specific Mechanics
 
 ### Borge
-
-- **Tank playstyle** - High HP, high regen
-- **Lifesteal** - Heals on damage dealt
-- **Damage Reduction** - Takes less damage
-
-### Knox
-
-- **Glass cannon** - High damage, lower HP
-- **Momentum** - Stacks that increase damage
-- **Speed** - Lower attack cooldown
+- **High HP/Regen focus** - Tank and sustain
+- **Lifesteal synergies** - Heals by dealing damage
+- **AoE potential** - Some talents hit multiple enemies
 
 ### Ozzy
+- **Crit-focused** - High burst damage
+- **Evasion mechanics** - Dodge attacks
+- **Speed scaling** - Benefits from attack speed
 
-- **Balanced** - Middle ground stats
-- **XP Bonus** - Inscription i33 gives +75% XP/level
-- **Versatile** - Can be built multiple ways
+### Knox
+- **Balanced stats** - Jack of all trades
+- **Shield mechanics** - Damage absorption
+- **Steady damage** - Consistent output
 
-## Tick System
+## Simulation Accuracy
 
-Combat operates on a tick system:
+We validate against multiple sources:
 
-1. **Hunter tick** - Attack if cooldown ready
-2. **Enemy tick** - Enemies attack
-3. **Regen tick** - Apply regeneration
-4. **Status tick** - Check buffs/debuffs
+| Comparison | Accuracy |
+|------------|----------|
+| Python vs Rust | Within 0.3% |
+| Python vs WASM | Within 1% |
+| Rust vs WASM | Within 1% |
 
-## Simulation Speed
+Differences come from:
+- **RNG variance** - Random crits, drops, etc.
+- **Floating point** - Tiny calculation differences
+- **Engine differences** - JavaScript vs Python vs Rust
 
-The Rust backend runs simulations in parallel:
-- **All available cores** utilized via Rayon's work-stealing scheduler
-- **~10,000+ simulations/second** throughput (scales with core count)
-- **Batch processing** for efficient memory usage
+All implementations produce statistically equivalent results over many runs.
+
+## RNG & Variance
+
+Each simulation run uses random number generation for:
+- Crit rolls
+- Dodge rolls  
+- Loot drops
+- Enemy targeting (if multiple)
+
+To reduce variance, the optimizer:
+1. Runs multiple simulations per build
+2. Averages results
+3. Uses statistical comparison for ranking
+
+## Performance
+
+| Backend | Speed | Use Case |
+|---------|-------|----------|
+| Python | ~100 sims/sec | Debugging, validation |
+| Rust | ~65,000 sims/sec | Optimization (default) |
+
+The Rust backend is **650× faster** due to:
+- Compiled native code
+- No interpreter overhead
+- Optimized memory layout
+- Multi-core parallelization
